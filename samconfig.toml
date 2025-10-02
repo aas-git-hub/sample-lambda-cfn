@@ -1,0 +1,12 @@
+version = 0.1
+
+[default.deploy.parameters]
+stack_name = "sample-lambda-sam"
+resolve_s3 = true
+s3_prefix = "sample-lambda-sam"
+region = "ca-central-1"
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
+disable_rollback = true
+parameter_overrides = "FunctionName=\"SampleLambda2025-sam\" FunctionRuntime=\"nodejs20.x\" FunctionHandler=\"index.handler\""
+image_repositories = []

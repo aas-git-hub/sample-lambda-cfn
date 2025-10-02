@@ -1,0 +1,59 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Lambda function ListBucketsCommand.
+Parameters:
+  FunctionName:
+    Type: String
+    Description: Enter Your Lambda Function FunctionName
+    Default: SampleLambda2025
+  FunctionRuntime:
+    Type: String
+    Description: Enter Your Lambda Function Runtime
+    Default: nodejs20.x
+  FunctionHandler:
+    Type: String
+    Description: Enter Your Lambda Function Handler Path
+    Default: index.handler
+Resources:
+  primer:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName:
+        Ref: FunctionName
+      Runtime:
+        Ref: FunctionRuntime
+      Role:
+        Fn::GetAtt:
+        - LambdaExecutionRole
+        - Arn
+      Handler:
+        Ref: FunctionHandler
+      Code:
+        ZipFile: "const { S3Client, ListBucketsCommand } = require(\"@aws-sdk/client-s3\"\
+          );\nconst s3 = new S3Client({ region: \"us-east-1\" }); // replace \"us-east-1\"\
+          \ with your AWS Region\n\nexports.handler = async function(event) {\n  const\
+          \ command = new ListBucketsCommand({});\n  const response = await s3.send(command);\n\
+          \  return response.Buckets;\n};\n"
+      Description: List Amazon S3 buckets in us-east-1.
+      TracingConfig:
+        Mode: Active
+  LambdaExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+        - Effect: Allow
+          Principal:
+            Service:
+            - lambda.amazonaws.com
+          Action:
+          - sts:AssumeRole
+      Path: /
+      Policies:
+      - PolicyName: root
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+          - Effect: Allow
+            Action: '*'
+            Resource: '*'
